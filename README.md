@@ -2,8 +2,12 @@
 
 > A modern, AI-powered queue management platform for barbershops and salons. Skip the wait, join digitally, and get notified when it's your turn.
 
-[![Live Demo](https://img.shields.io/badge/demo-live-success)](https://eline.onrender.com)
+> **Deployment status:** The previously advertised preview is not verified and must not be used for real applications or identity documents. Public identity-document uploads and unsafe admin rendering still need to be fixed before a safe deployment.
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+## Support
+
+For support, contact [aahantrikha19@gmail.com](mailto:aahantrikha19@gmail.com).
 
 ## 🌟 Overview
 
@@ -292,4 +296,4 @@ For questions or support, please open an issue or contact [yugalalmora@gmail.com
 
 **Built with ❤️ for modern barbershops and salons**
 
-[Live Demo](https://eline.onrender.com) • [Report Bug](https://github.com/yourusername/eline/issues) • [Request Feature](https://github.com/yourusername/eline/issues)
+Deployment blocked pending security fixes • [Report Bug](https://github.com/yourusername/eline/issues) • [Request Feature](https://github.com/yourusername/eline/issues)
