@@ -1,4 +1,13 @@
 // Admin Dashboard Module
+const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (character) => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+})[character]);
+
+const safeDocumentUrl = (value) => {
+  if (typeof value !== 'string' || !value.startsWith('/uploads/documents/')) return '';
+  return escapeHtml(value);
+};
+
 export const adminDashboard = {
   token: null,
   admin: null,
@@ -182,7 +191,7 @@ export const adminDashboard = {
         <div class="admin-section">
           <h2 class="admin-section-title">🤖 AI-Powered Insights</h2>
           <div class="ai-insights-card glass-card">
-            <p style="white-space: pre-wrap; line-height: 1.8;">${insights}</p>
+            <p style="white-space: pre-wrap; line-height: 1.8;">${escapeHtml(insights)}</p>
           </div>
         </div>
       `;
@@ -236,8 +245,8 @@ export const adminDashboard = {
           
           <div class="admin-user">
             <div style="margin-bottom: 12px;">
-              <div style="font-weight: 600; font-size: 14px;">${this.admin?.name || 'Admin'}</div>
-              <div style="font-size: 12px; color: var(--text-tertiary);">${this.admin?.email || ''}</div>
+              <div style="font-weight: 600; font-size: 14px;">${escapeHtml(this.admin?.name || 'Admin')}</div>
+              <div style="font-size: 12px; color: var(--text-tertiary);">${escapeHtml(this.admin?.email || '')}</div>
             </div>
             <button class="btn btn-secondary btn-sm" id="logout-btn" style="width: 100%;">
               Logout
@@ -348,10 +357,10 @@ export const adminDashboard = {
             <tbody>
               ${data.recentActivity.map(activity => `
                 <tr>
-                  <td><strong>${activity.name}</strong></td>
-                  <td>${activity.business?.name || 'N/A'}</td>
-                  <td>${activity.service?.name || 'N/A'}</td>
-                  <td><span class="badge badge-${activity.status === 'completed' ? 'active' : activity.status === 'serving' ? 'serving' : 'pending'}">${activity.status}</span></td>
+                  <td><strong>${escapeHtml(activity.name)}</strong></td>
+                  <td>${escapeHtml(activity.business?.name || 'N/A')}</td>
+                  <td>${escapeHtml(activity.service?.name || 'N/A')}</td>
+                  <td><span class="badge badge-${activity.status === 'completed' ? 'active' : activity.status === 'serving' ? 'serving' : 'pending'}">${escapeHtml(activity.status)}</span></td>
                   <td>${new Date(activity.createdAt).toLocaleString()}</td>
                 </tr>
               `).join('')}
@@ -406,7 +415,7 @@ export const adminDashboard = {
           break;
       }
     } catch (error) {
-      content.innerHTML = `<div style="color: var(--error); padding: 48px; text-align: center;">Failed to load view: ${error.message}</div>`;
+      content.innerHTML = `<div style="color: var(--error); padding: 48px; text-align: center;">Failed to load view: ${escapeHtml(error.message)}</div>`;
     }
   },
   
@@ -444,13 +453,13 @@ export const adminDashboard = {
           <tbody>
             ${applications.map(app => `
               <tr>
-                <td><strong>${app.shopName}</strong></td>
-                <td>${app.ownerName}<br><small style="color: var(--text-tertiary);">${app.phone}</small></td>
-                <td>${app.city}, ${app.state}</td>
+                <td><strong>${escapeHtml(app.shopName)}</strong></td>
+                <td>${escapeHtml(app.ownerName)}<br><small style="color: var(--text-tertiary);">${escapeHtml(app.phone)}</small></td>
+                <td>${escapeHtml(app.city)}, ${escapeHtml(app.state)}</td>
                 <td>${new Date(app.submittedAt).toLocaleDateString()}</td>
-                <td><span class="badge badge-${app.status === 'pending' ? 'warning' : app.status === 'approved' ? 'active' : 'pending'}">${app.status}</span></td>
+                <td><span class="badge badge-${app.status === 'pending' ? 'warning' : app.status === 'approved' ? 'active' : 'pending'}">${escapeHtml(app.status)}</span></td>
                 <td>
-                  <button class="btn btn-primary btn-sm" onclick="adminDashboard.viewApplication('${app.id}')">
+                  <button class="btn btn-primary btn-sm" onclick="adminDashboard.viewApplication(decodeURIComponent('${encodeURIComponent(String(app.id)).replace(/'/g, '%27')}'))">
                     Review
                   </button>
                 </td>
@@ -504,7 +513,7 @@ export const adminDashboard = {
       { name: 'Shop License', url: app.shopLicenseUrl, key: 'license' },
       { name: 'GST Certificate', url: app.gstCertUrl, key: 'gst' },
       { name: 'Business Registration', url: app.businessRegUrl, key: 'business' }
-    ].filter(doc => doc.url && doc.url.trim() !== '');
+    ].filter(doc => safeDocumentUrl(doc.url));
     
     const modal = document.createElement('div');
     modal.className = 'modal-overlay';
@@ -522,15 +531,15 @@ export const adminDashboard = {
             <div class="review-grid">
               <div class="review-item">
                 <label>Shop Name</label>
-                <div class="review-value">${app.shopName}</div>
+                <div class="review-value">${escapeHtml(app.shopName)}</div>
               </div>
               <div class="review-item">
                 <label>Number of Barbers</label>
-                <div class="review-value">${app.numberOfBarbers}</div>
+                <div class="review-value">${escapeHtml(app.numberOfBarbers)}</div>
               </div>
               <div class="review-item" style="grid-column: 1 / -1;">
                 <label>Full Address</label>
-                <div class="review-value">${app.address}${app.area ? ', ' + app.area : ''}, ${app.city}, ${app.state} ${app.pincode}</div>
+                <div class="review-value">${escapeHtml(app.address)}${app.area ? ', ' + escapeHtml(app.area) : ''}, ${escapeHtml(app.city)}, ${escapeHtml(app.state)} ${escapeHtml(app.pincode)}</div>
               </div>
             </div>
           </div>
@@ -541,15 +550,15 @@ export const adminDashboard = {
             <div class="review-grid">
               <div class="review-item">
                 <label>Owner Name</label>
-                <div class="review-value">${app.ownerName}</div>
+                <div class="review-value">${escapeHtml(app.ownerName)}</div>
               </div>
               <div class="review-item">
                 <label>Phone Number</label>
-                <div class="review-value">${app.phone}</div>
+                <div class="review-value">${escapeHtml(app.phone)}</div>
               </div>
               <div class="review-item">
                 <label>Email</label>
-                <div class="review-value">${app.email || 'Not provided'}</div>
+                <div class="review-value">${escapeHtml(app.email || 'Not provided')}</div>
               </div>
             </div>
           </div>
@@ -562,10 +571,10 @@ export const adminDashboard = {
                 ${servicesArray.map(service => `
                   <div class="service-item" style="display: flex; justify-content: space-between; padding: 12px; background: var(--bg-secondary); border-radius: 8px; margin-bottom: 8px;">
                     <div>
-                      <strong>${service.name}</strong>
-                      <div style="font-size: 12px; color: var(--text-tertiary);">${service.duration} minutes</div>
+                      <strong>${escapeHtml(service.name)}</strong>
+                      <div style="font-size: 12px; color: var(--text-tertiary);">${escapeHtml(service.duration)} minutes</div>
                     </div>
-                    <div style="font-weight: 600; color: var(--accent-primary);">₹${service.price}</div>
+                    <div style="font-weight: 600; color: var(--accent-primary);">₹${escapeHtml(service.price)}</div>
                   </div>
                 `).join('')}
               </div>
@@ -578,11 +587,11 @@ export const adminDashboard = {
             <div class="review-grid">
               <div class="review-item">
                 <label>Opening Time</label>
-                <div class="review-value">${hours.opening || 'Not specified'}</div>
+                <div class="review-value">${escapeHtml(hours.opening || 'Not specified')}</div>
               </div>
               <div class="review-item">
                 <label>Closing Time</label>
-                <div class="review-value">${hours.closing || 'Not specified'}</div>
+                <div class="review-value">${escapeHtml(hours.closing || 'Not specified')}</div>
               </div>
             </div>
           </div>
@@ -593,10 +602,10 @@ export const adminDashboard = {
               <h3 style="margin-bottom: 16px; color: var(--accent-primary);">📄 Uploaded Documents</h3>
               <div class="documents-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px;">
                 ${documents.map(doc => `
-                  <a href="${doc.url}" target="_blank" download class="document-card" style="display: flex; align-items: center; gap: 12px; padding: 12px; background: var(--bg-secondary); border-radius: 8px; text-decoration: none; color: var(--text-primary); transition: all 0.2s;">
+                  <a href="${safeDocumentUrl(doc.url)}" target="_blank" rel="noopener noreferrer" download class="document-card" style="display: flex; align-items: center; gap: 12px; padding: 12px; background: var(--bg-secondary); border-radius: 8px; text-decoration: none; color: var(--text-primary); transition: all 0.2s;">
                     <div style="font-size: 24px;">📎</div>
                     <div style="flex: 1;">
-                      <div style="font-weight: 600; font-size: 14px;">${doc.name}</div>
+                      <div style="font-weight: 600; font-size: 14px;">${escapeHtml(doc.name)}</div>
                       <div style="font-size: 12px; color: var(--accent-primary);">Download</div>
                     </div>
                   </a>
@@ -615,7 +624,7 @@ export const adminDashboard = {
             <h3 style="margin-bottom: 16px; color: var(--accent-primary);">📊 Application Status</h3>
             <div class="review-item">
               <label>Current Status</label>
-              <div><span class="badge badge-${app.status === 'pending' ? 'warning' : app.status === 'approved' ? 'active' : 'error'}">${app.status}</span></div>
+              <div><span class="badge badge-${app.status === 'pending' ? 'warning' : app.status === 'approved' ? 'active' : 'error'}">${escapeHtml(app.status)}</span></div>
             </div>
             <div class="review-item" style="margin-top: 12px;">
               <label>Submitted On</label>
@@ -626,10 +635,10 @@ export const adminDashboard = {
         
         <div class="modal-footer" style="display: flex; gap: 12px; justify-content: flex-end;">
           ${app.status === 'pending' ? `
-            <button class="btn btn-secondary" onclick="adminDashboard.rejectApplication('${app.id}')">
+            <button class="btn btn-secondary" onclick="adminDashboard.rejectApplication(decodeURIComponent('${encodeURIComponent(String(app.id)).replace(/'/g, '%27')}'))">
               ❌ Reject
             </button>
-            <button class="btn btn-primary" onclick="adminDashboard.approveApplication('${app.id}')">
+            <button class="btn btn-primary" onclick="adminDashboard.approveApplication(decodeURIComponent('${encodeURIComponent(String(app.id)).replace(/'/g, '%27')}'))">
               ✅ Approve Application
             </button>
           ` : `
@@ -798,17 +807,17 @@ export const adminDashboard = {
           <tbody>
             ${shops.map(shop => `
               <tr>
-                <td><strong>${shop.name}</strong></td>
-                <td><code>${shop.barberCode}</code></td>
-                <td>${shop.city}, ${shop.state}</td>
-                <td>${shop._count.customers}</td>
-                <td><span class="badge badge-${shop.status === 'approved' ? 'active' : 'pending'}">${shop.status}</span></td>
+                <td><strong>${escapeHtml(shop.name)}</strong></td>
+                <td><code>${escapeHtml(shop.barberCode)}</code></td>
+                <td>${escapeHtml(shop.city)}, ${escapeHtml(shop.state)}</td>
+                <td>${escapeHtml(shop._count.customers)}</td>
+                <td><span class="badge badge-${shop.status === 'approved' ? 'active' : 'pending'}">${escapeHtml(shop.status)}</span></td>
                 <td>
                   <div style="display: flex; gap: 8px;">
-                    <button class="btn btn-secondary btn-sm" onclick="adminDashboard.viewShop('${shop.id}')">
+                    <button class="btn btn-secondary btn-sm" onclick="adminDashboard.viewShop(decodeURIComponent('${encodeURIComponent(String(shop.id)).replace(/'/g, '%27')}'))">
                       👁️ View
                     </button>
-                    <button class="btn btn-danger btn-sm" onclick="adminDashboard.deleteShop('${shop.id}', '${shop.name}')">
+                    <button class="btn btn-danger btn-sm" onclick="adminDashboard.deleteShop(decodeURIComponent('${encodeURIComponent(String(shop.id)).replace(/'/g, '%27')}'), decodeURIComponent('${encodeURIComponent(String(shop.name)).replace(/'/g, '%27')}'))">
                       🗑️ Delete
                     </button>
                   </div>
@@ -849,7 +858,7 @@ export const adminDashboard = {
       { name: 'Shop License', url: shop.shopLicenseUrl },
       { name: 'GST Certificate', url: shop.gstCertUrl },
       { name: 'Business Registration', url: shop.businessRegUrl }
-    ].filter(doc => doc.url && doc.url.trim() !== '');
+    ].filter(doc => safeDocumentUrl(doc.url));
     
     const modal = document.createElement('div');
     modal.className = 'modal-overlay';
@@ -867,19 +876,19 @@ export const adminDashboard = {
             <div class="review-grid">
               <div class="review-item">
                 <label>Shop Name</label>
-                <div class="review-value">${shop.name}</div>
+                <div class="review-value">${escapeHtml(shop.name)}</div>
               </div>
               <div class="review-item">
                 <label>Barber Code</label>
-                <div class="review-value"><code>${shop.barberCode}</code></div>
+                <div class="review-value"><code>${escapeHtml(shop.barberCode)}</code></div>
               </div>
               <div class="review-item">
                 <label>Number of Barbers</label>
-                <div class="review-value">${shop.numberOfBarbers || 'N/A'}</div>
+                <div class="review-value">${escapeHtml(shop.numberOfBarbers || 'N/A')}</div>
               </div>
               <div class="review-item" style="grid-column: 1 / -1;">
                 <label>Full Address</label>
-                <div class="review-value">${shop.address}${shop.area ? ', ' + shop.area : ''}, ${shop.city}, ${shop.state} ${shop.pincode}</div>
+                <div class="review-value">${escapeHtml(shop.address)}${shop.area ? ', ' + escapeHtml(shop.area) : ''}, ${escapeHtml(shop.city)}, ${escapeHtml(shop.state)} ${escapeHtml(shop.pincode)}</div>
               </div>
             </div>
           </div>
@@ -890,15 +899,15 @@ export const adminDashboard = {
             <div class="review-grid">
               <div class="review-item">
                 <label>Owner Name</label>
-                <div class="review-value">${shop.ownerName}</div>
+                <div class="review-value">${escapeHtml(shop.ownerName)}</div>
               </div>
               <div class="review-item">
                 <label>Phone Number</label>
-                <div class="review-value">${shop.phone}</div>
+                <div class="review-value">${escapeHtml(shop.phone)}</div>
               </div>
               <div class="review-item">
                 <label>Email</label>
-                <div class="review-value">${shop.email || 'Not provided'}</div>
+                <div class="review-value">${escapeHtml(shop.email || 'Not provided')}</div>
               </div>
             </div>
           </div>
@@ -911,10 +920,10 @@ export const adminDashboard = {
                 ${shop.services.map(service => `
                   <div class="service-item" style="display: flex; justify-content: space-between; padding: 12px; background: var(--bg-secondary); border-radius: 8px; margin-bottom: 8px;">
                     <div>
-                      <strong>${service.name}</strong>
-                      <div style="font-size: 12px; color: var(--text-tertiary);">${service.duration} minutes</div>
+                      <strong>${escapeHtml(service.name)}</strong>
+                      <div style="font-size: 12px; color: var(--text-tertiary);">${escapeHtml(service.duration)} minutes</div>
                     </div>
-                    <div style="font-weight: 600; color: var(--accent-primary);">₹${service.price}</div>
+                    <div style="font-weight: 600; color: var(--accent-primary);">₹${escapeHtml(service.price)}</div>
                   </div>
                 `).join('')}
               </div>
@@ -927,11 +936,11 @@ export const adminDashboard = {
             <div class="review-grid">
               <div class="review-item">
                 <label>Opening Time</label>
-                <div class="review-value">${hours.opening || 'Not specified'}</div>
+                <div class="review-value">${escapeHtml(hours.opening || 'Not specified')}</div>
               </div>
               <div class="review-item">
                 <label>Closing Time</label>
-                <div class="review-value">${hours.closing || 'Not specified'}</div>
+                <div class="review-value">${escapeHtml(hours.closing || 'Not specified')}</div>
               </div>
             </div>
           </div>
@@ -942,10 +951,10 @@ export const adminDashboard = {
               <h3 style="margin-bottom: 16px; color: var(--accent-primary);">📄 Uploaded Documents</h3>
               <div class="documents-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px;">
                 ${documents.map(doc => `
-                  <a href="${doc.url}" target="_blank" download class="document-card" style="display: flex; align-items: center; gap: 12px; padding: 12px; background: var(--bg-secondary); border-radius: 8px; text-decoration: none; color: var(--text-primary); transition: all 0.2s;">
+                  <a href="${safeDocumentUrl(doc.url)}" target="_blank" rel="noopener noreferrer" download class="document-card" style="display: flex; align-items: center; gap: 12px; padding: 12px; background: var(--bg-secondary); border-radius: 8px; text-decoration: none; color: var(--text-primary); transition: all 0.2s;">
                     <div style="font-size: 24px;">📎</div>
                     <div style="flex: 1;">
-                      <div style="font-weight: 600; font-size: 14px;">${doc.name}</div>
+                      <div style="font-weight: 600; font-size: 14px;">${escapeHtml(doc.name)}</div>
                       <div style="font-size: 12px; color: var(--accent-primary);">Download</div>
                     </div>
                   </a>
@@ -959,7 +968,7 @@ export const adminDashboard = {
             <h3 style="margin-bottom: 16px; color: var(--accent-primary);">📊 Status</h3>
             <div class="review-item">
               <label>Current Status</label>
-              <div><span class="badge badge-${shop.status === 'approved' ? 'active' : 'pending'}">${shop.status}</span></div>
+              <div><span class="badge badge-${shop.status === 'approved' ? 'active' : 'pending'}">${escapeHtml(shop.status)}</span></div>
             </div>
             <div class="review-item" style="margin-top: 12px;">
               <label>Created On</label>
@@ -1128,12 +1137,12 @@ export const adminDashboard = {
               <div class="top-shop-card">
                 <div class="shop-rank">#${index + 1}</div>
                 <div class="shop-details">
-                  <h4>${shop.name}</h4>
-                  <p>${shop.city}, ${shop.state}</p>
+                  <h4>${escapeHtml(shop.name)}</h4>
+                  <p>${escapeHtml(shop.city)}, ${escapeHtml(shop.state)}</p>
                 </div>
                 <div class="shop-stats-mini">
                   <div class="stat-mini">
-                    <span class="stat-mini-value">${shop._count?.customers || 0}</span>
+                    <span class="stat-mini-value">${escapeHtml(shop._count?.customers || 0)}</span>
                     <span class="stat-mini-label">Customers</span>
                   </div>
                 </div>

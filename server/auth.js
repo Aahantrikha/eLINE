@@ -1,8 +1,12 @@
+import 'dotenv/config';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcrypt';
 import prisma from './database.js';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key-change-this';
+const JWT_SECRET = process.env.JWT_SECRET;
+if (!JWT_SECRET || JWT_SECRET.length < 32) {
+  throw new Error('JWT_SECRET must be at least 32 characters');
+}
 
 export const authMiddleware = {
   // Generate JWT token
@@ -62,26 +66,17 @@ export const authMiddleware = {
 
 // Create default admin if not exists
 export async function ensureDefaultAdmin() {
-  try {
-    const adminCount = await prisma.admin.count();
-    
-    if (adminCount === 0) {
-      const hashedPassword = await authMiddleware.hashPassword(
-        process.env.ADMIN_PASSWORD || 'admin123'
-      );
-      
-      await prisma.admin.create({
-        data: {
-          name: 'Super Admin',
-          email: process.env.ADMIN_EMAIL || 'admin@eline.app',
-          passwordHash: hashedPassword,
-          role: 'super_admin'
-        }
-      });
-      
-      console.log('✅ Default admin created');
+  const adminCount = await prisma.admin.count();
+  if (adminCount === 0) {
+    const email = process.env.ADMIN_EMAIL;
+    const password = process.env.ADMIN_PASSWORD;
+    if (!email || !password || password.length < 32) {
+      throw new Error('ADMIN_EMAIL and a 32-character ADMIN_PASSWORD are required for first setup');
     }
-  } catch (error) {
-    console.error('Failed to create default admin:', error);
+    const passwordHash = await authMiddleware.hashPassword(password);
+    await prisma.admin.create({
+      data: { name: 'Super Admin', email, passwordHash, role: 'super_admin' }
+    });
+    console.log('✅ Initial admin created');
   }
 }

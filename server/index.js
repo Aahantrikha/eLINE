@@ -1470,25 +1470,16 @@ if (process.env.NODE_ENV === 'production') {
 
 const PORT = process.env.PORT || 3000;
 
-server.listen(PORT, async () => {
-  console.log(`🚀 eLINE server running on port ${PORT}`);
-  console.log(`📱 Customer view: http://localhost:${PORT}`);
-  console.log(`👨‍💼 Admin dashboard: http://localhost:${PORT}/admin`);
-  
-  // Test database connection
-  try {
-    await prisma.$connect();
-    console.log('✅ Database connected');
-    
-    // Create default admin
-    await ensureDefaultAdmin();
-    
-    // Start automation services
-    automationService.start();
-  } catch (error) {
-    console.error('❌ Database connection failed:', error.message);
-    console.log('⚠️  Run: npm run db:push to set up database');
-  }
+async function start() {
+  await prisma.$connect();
+  await ensureDefaultAdmin();
+  automationService.start();
+  server.listen(PORT, () => console.log(`🚀 eLINE server running on port ${PORT}`));
+}
+
+start().catch(error => {
+  console.error('❌ eLINE startup failed:', error);
+  process.exit(1);
 });
 
 // Graceful shutdown
