@@ -2,7 +2,7 @@
 
 > A modern, AI-powered queue management platform for barbershops and salons. Skip the wait, join digitally, and get notified when it's your turn.
 
-> **Deployment status:** The previously advertised preview is not verified and must not be used for real applications or identity documents. Public identity-document uploads and unsafe admin rendering still need to be fixed before a safe deployment.
+> **Deployment status:** The previously advertised preview is not verified and must not be used for real applications or identity documents. Admin rendering now escapes applicant and shop data in the reviewed admin views, but uploaded identity documents remain publicly accessible and stored on ephemeral local disk. Safe deployment also requires private durable document storage and a reviewed, non-destructive production database migration process.
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 ## Support
