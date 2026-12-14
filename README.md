@@ -286,7 +286,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 📧 Contact
 
-For questions or support, please open an issue or contact [yugalalmora@gmail.com](mailto:yugalalmora@gmail.com)
+For questions or support, please open an issue or contact [aahantrikha19@gmail.com](mailto:aahantrikha19@gmail.com)
 
 ---
 
